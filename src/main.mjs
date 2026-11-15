@@ -81,7 +81,7 @@ Hooks.on("renderChatMessageHTML", (message, html) => {
   }
 });
 
-// module actor registration
+// module actor/settings registration
 Hooks.once("pf1PostInit", () => {
   CONFIG.Actor.documentClasses[PF1FS.fleetId] = FleetActor;
   CONFIG.Actor.documentClasses[PF1FS.squadronId] = SquadronActor;
@@ -114,6 +114,16 @@ Hooks.once("pf1PostInit", () => {
     "fleet-sheet-settings": `modules/${PF1FS.moduleId}/templates/actors/fleet/parts/settings.hbs`,
 
     "squadron-sheet-summary": `modules/${PF1FS.moduleId}/templates/actors/squadron/parts/summary.hbs`,
+  });
+
+  game.settings.register(PF1FS.moduleId, PF1FS.profSailorTagSetting, {
+    name: "PF1FS.ProfSailorTag",
+    hint: "PF1FS.ProfSailorTagHint",
+    scope: "world",
+    config: true,
+    type: new foundry.data.fields.StringField(),
+    default: "sailor",
+    requiresReload: true,
   });
 });
 

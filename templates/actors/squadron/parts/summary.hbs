@@ -8,21 +8,21 @@
 
     <div class="flexcol">
       <ul class="summary">
-        <li data-tooltip-extended="hits">
+        <li class="flexrow" data-tooltip-extended="hits">
           <label>{{localize "PF1FS.TotalHits" }}</label>
           <input type="text" value="{{ system.totalHits.current }} / {{ system.totalHits.max }}" readonly />
         </li>
-        <li data-tooltip-extended="moraleScore">
+        <li class="flexrow" data-tooltip-extended="moraleScore">
           <label>{{localize "PF1FS.MoraleScore" }}</label>
           {{numberInput system.moraleScore name="system.moraleScore" step=1 min=0 max=10}}
         </li>
       </ul>
       <ul class="summary">
-        <li data-tooltip-extended="lossCount">
+        <li class="flexrow" data-tooltip-extended="lossCount">
           <label>{{localize "PF1FS.LossCount" }}</label>
           {{numberInput system.lossCount name="system.lossCount" step=1 min=0}}
         </li>
-        <li>
+        <li class="flexrow">
           <input id="isMercenary" type="checkbox" name="system.isMercenary" {{checked system.isMercenary}} />
           <label for="isMercenary">{{localize "PF1FS.IsMercenary" }}</label>
         </li>

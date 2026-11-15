@@ -105,6 +105,9 @@
       "Squadron": "Squadron Sheet"
     },
 
+    "ProfSailorTag": "Profession (sailor) Tag",
+    "ProfSailorTagHint": "The tag to use when looking for the Profession (sailor) skill on an actor.",
+
     "OnlyModuleItemsOnActor": "Only Fleet Module items are allowed on this actor.",
     "LibWrapperError": "The PF1 Fleet Sheet module requires the 'libWrapper' module. Please install and activate it."
   },
