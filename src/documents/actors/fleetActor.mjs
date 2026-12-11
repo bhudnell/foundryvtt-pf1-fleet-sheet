@@ -126,6 +126,11 @@ export class FleetActor extends BaseActor {
       allNotes.push({ notes: sigCharNotes, item: null });
     }
 
+    // add admiral notes
+    this.system.admiral.actor?.allNotes.forEach((n) =>
+      allNotes.push({ ...n, notes: n.notes.filter((note) => note.target?.startsWith(pf1fs.config.changePrefix)) })
+    );
+
     // add condition notes
     for (const [con, v] of Object.entries(this.system.conditions)) {
       const condition = pf1.registry.conditions.get(con);

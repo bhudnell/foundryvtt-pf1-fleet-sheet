@@ -367,7 +367,17 @@ export class SquadronActor extends BaseActor {
       allNotes.push({ notes: sigCharNotes, item: null });
     }
 
-    // add admiral/commodore notes TODO
+    // add commodore notes
+    this.system.commodore.actor?.allNotes.forEach((n) =>
+      allNotes.push({ ...n, notes: n.notes.filter((note) => note.target?.startsWith(pf1fs.config.changePrefix)) })
+    );
+
+    // add admiral notes
+    if (fleet) {
+      fleet.system.admiral.actor?.allNotes.forEach((n) =>
+        allNotes.push({ ...n, notes: n.notes.filter((note) => note.target?.startsWith(pf1fs.config.changePrefix)) })
+      );
+    }
 
     // add condition notes
     for (const [con, v] of Object.entries(fleet.system.conditions)) {
