@@ -1,9 +1,4 @@
-.app.sheet.fleet {
-  .sheet-navigation .item.icon {
-    flex: 0 0;
-    padding: 0 8px;
-  }
-
+.app.sheet.pf1fs {
   .item-controls {
     flex: 0 0 68px;
 
@@ -14,10 +9,10 @@
     &.two-button {
       flex: 0 0 48px;
     }
+  }
 
-    &.five-button {
-      flex: 0 0 110px;
-    }
+  .no-events {
+    pointer-events: none;
   }
 
   .item-detail {
@@ -27,24 +22,37 @@
       height: 24px;
     }
 
-    /* sig char stuff */
+    &.item-number {
+      flex: 0 0 32px;
+    }
+
     &.item-actor {
       flex: 1;
     }
 
+    /* sig char stuff */
     &.item-location {
       flex: 0 0 150px;
     }
-    
+
     &.item-boon {
       flex: 0 0 150px;
     }
-    
+
     &.item-squadron {
       flex: 0 0 150px;
     }
 
     /* squadron stuff */
+    &.item-ship-type {
+      flex: 0 0 80px;
+    }
+
+    &.item-hits {
+      flex: 0 0 64px;
+    }
+
+    /* ship stuff */
     &.item-ship-name {
       flex: 1;
 
@@ -56,16 +64,56 @@
   }
 }
 
-.app.sheet.fleet input[type="number"] {
+.app.sheet.pf1fs input[type="number"] {
   text-align: center;
 }
 
-.app.sheet.fleet .info-box select {
+.app.sheet.pf1fs .info-box select {
   flex: 0 0 21.5px;
   text-align: -webkit-center;
   border: unset;
 }
 
-.app.sheet.fleet :is(span.text-box, input.text-box) {
+.app.sheet.pf1fs :is(span.text-box, input.text-box) {
   width: 100%;
+}
+
+.message {
+  .chat-attack {
+    .damage-flavor > i {
+      color: red;
+    }
+  }
+
+  .attack-targets {
+    .target {
+      :is(.morale-check, .dv) {
+        display: flex;
+        flex-flow: column nowrap;
+        justify-content: space-evenly;
+        min-width: 40px;
+
+        > div {
+          display: flex;
+          justify-content: space-evenly;
+          text-align: center;
+          align-items: center;
+
+          > * {
+            flex: 0 0 16px;
+          }
+        }
+      }
+
+      .morale-check > div.click:hover {
+        box-shadow: 0 0 10px red;
+        cursor: pointer;
+      }
+    }
+  }
+}
+
+.pf1fs fieldset {
+  gap: unset;
+  margin-bottom: 8px;
 }

@@ -1,12 +1,20 @@
 {
   "PF1FS": {
+    "FleetManagement": "Fleet Management",
+
     "HomePort": "Home Port",
     "Flagship": "Flagship",
     "MaxSquadrons": "Max Squadrons",
     "Infamy": "Infamy",
 
     "Admiral": "Admiral",
+    "SelectAdmiral": "Select Admiral",
+    "EditAdmiral": "Edit Admiral",
+    "DeleteAdmiral": "Delete Admiral",
     "Commodore": "Commodore",
+    "SelectCommodore": "Select Commodore",
+    "EditCommodore": "Edit Commodore",
+    "DeleteCommodore": "Delete Commodore",
     "ProfSailor": "Prof. (Sailor)",
     "IsSignificant": "Is Significant?",
 
@@ -25,6 +33,7 @@
     "Hits": "Hits",
     "HitsPerShip": "Hits Per Ship",
     "ShipType": "Ship Type",
+    "CurrentShips": "Current Ships",
     "MaxShips": "Max Ships",
     "TotalShips": "Total Ships",
     "TotalHits": "Total Hits",
@@ -34,10 +43,10 @@
     "AV": "Attack Value",
     "Damage": "Damage",
     "MoraleCheck": "Morale Check",
-    "Morale": "Morale",
     "LossCount": "Loss Count",
-    "NewSquadronLabel": "New Squadron {number}",
+    "NewSquadron": "New Squadron",
     "CreateSquadron": "Create Squadron",
+    "EditSquadron": "Edit Squadron",
     "DeleteSquadron": "Delete Squadron",
     "DeleteSquadronTitle": "Delete Squadron: {name}",
     "DeleteSquadronConfirmation": "Are you sure you want to delete this squadron?",
@@ -47,15 +56,14 @@
     "DeleteShipTitle": "Delete Ship: {name}",
     "DeleteShipConfirmation": "Are you sure you want to delete this ship?",
 
-    "AttributeRoll": "{check} Check",
-    "RollHit": "Roll Hit Damage",
-    "RollMiss": "Roll Miss Damage",
-    "Nat20Damage": "Natural 20! Attacker assigns the damage and gains +1 to their morale score",
-    "Nat1Damage": "Natural 1! Attack doesnt do damage and attacker loses -1 to their morale score",
-    "DamageRoll": "Damage Roll ({type})",
+    "RollOverride": "Roll Override",
+    "HitDamage": "Hit Damage",
+    "MissDamage": "Miss Damage",
 
-    "Hit": "Hit",
-    "Miss": "Miss",
+    "Nat20Damage": "Attacker chooses what ships to damage",
+    "Nat20Morale": "Attacker gains +1 to their morale score",
+    "Nat1Damage": "Attack doesnt do damage",
+    "Nat1Morale": "Attacker loses -1 to their morale score",
 
     "Ship": {
       "Raft": "Raft",
@@ -92,17 +100,21 @@
     },
 
     "Sheet": {
-      "Fleet": "Fleet Sheet"
+      "Fleet": "Fleet Sheet",
+      "Squadron": "Squadron Sheet"
     },
 
-    "NoFleetItemsOnActor": "This actor cannot have Fleet items.",
-    "OnlyFleetItemsOnActor": "Fleet actors can only have Fleet items.",
+    "ProfSailorTag": "Profession (sailor) Tag",
+    "ProfSailorTagHint": "The tag to use when looking for the Profession (sailor) skill on an actor.",
+
+    "OnlyModuleItemsOnActor": "Only Fleet Module items are allowed on this actor.",
     "LibWrapperError": "The PF1 Fleet Sheet module requires the 'libWrapper' module. Please install and activate it."
   },
   "TYPES": {
     "Actor": {
       "pf1-fleet-sheet": {
-        "fleet": "Fleet Sheet"
+        "fleet": "Fleet Sheet",
+        "squadron": "Squadron Sheet"
       }
     }
   }

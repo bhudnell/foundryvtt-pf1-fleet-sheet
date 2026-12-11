@@ -1,4 +1,4 @@
-.app.sheet.fleet.actor {
+.app.sheet.pf1fs.actor {
   .tab.summary {
     .character-summary {
       > div:nth-child(2) {
@@ -7,18 +7,6 @@
 
       > div {
         flex: 0 0 50%;
-      }
-    }
-
-    .info-box > div.value {
-      flex-direction: row;
-
-      .separator {
-        padding: 0 4px;
-      }
-
-      :not(.separator) {
-        flex: 1;
       }
     }
 
@@ -79,76 +67,117 @@
       }
     }
 
-    .subdetails-body {
-      gap: 8px;
+    .officer {
+      display: flex;
+      flex: 1;
+      gap: 4px;
 
-      h3 {
-        border: unset;
-        margin: 0;
+      .officer-info {
+        flex: 1;
+        margin: 4px 0;
+        display: flex;
+        gap: 4px;
+
+        .image {
+          flex: 0 0 40px;
+          background: no-repeat center;
+          background-size: contain;
+          height: 40px;
+        }
+
+        .name {
+          flex: 1;
+
+          > h2 {
+            height: 100%;
+            display: flex;
+            align-items: center;
+            margin: unset;
+            border-bottom: unset;
+          }
+        }
+
+        .officer-controls {
+          display: flex;
+          flex: 0 20px;
+          flex-flow: column nowrap;
+          justify-content: space-evenly;
+
+          .officer-control {
+            font-size: var(--font-size-12);
+            color: var(--pf1-control-color);
+            display: inline-flex;
+            justify-content: center;
+          }
+        }
+
+        button {
+          height: 40px;
+        }
+      }
+    }
+
+    .info-box-header {
+      margin-bottom: 4px;
+    }
+
+    .sig-chars-body {
+      overflow: hidden;
+    }
+
+    .sheet-header {
+      display: flex;
+      flex-flow: row;
+
+      img.profile {
+        flex: 0 0 100px;
+        height: 100px;
+        width: 100px;
+        border-right: var(--pf1-border-groove);
+      }
+
+      .char-name > input {
+        width: calc(100% - 2px);
+      }
+
+      .summary > li:nth-child(2) {
+        border-right: none;
+      }
+
+      li {
+        width: 50%;
+        height: 30px;
+        white-space: nowrap;
+        gap: 3px;
+        border-bottom: none;
+
+        > input[type="text"] {
+          text-align: center;
+          opacity: 1;
+          pointer-events: none;
+        }
       }
     }
   }
 
-  .tab.squadrons {
-    > header {
-      display: flex;
-      flex-flow: row nowrap;
-      gap: 4px;
+  .list-counts {
+    display: flex;
+    flex-flow: row nowrap;
+    gap: 3px;
 
-      .tabs {
-        flex: 1;
-        display: flex;
-        flex-flow: row wrap;
-        gap: 4px;
-
-        .item {
-          padding: 0 4px;
-        }
-      }
-
-      .squadron-create {
-        flex: 0;
-        font-size: var(--font-size-16);
-        line-height: 1.5;
-        white-space: nowrap;
-      }
-
-      .disabled {
-        pointer-events: none;
-        opacity: 0.6;
-      }
+    .stats.squadrons {
+      flex: 5;
     }
 
-    .header {
-      flex: 0;
-      display: flex;
-      gap: 3px;
+    .stats.ships {
+      flex: 4;
+    }
 
-      /* > img {
-        height: 100%;
-        flex: 0 0 42px;
-      } */
+    .issues {
+      flex: var(--issues);
 
-      > h1 {
-        flex: 3 0 300px;
-        margin: 0;
-        line-height: 1.5em;
-
-        > input {
-          height: 100%;
-        }
-      }
-
-      .inputs {
-        flex: 2 0 100px;
-        gap: 1px;
-      }
-
-      .squadron-controls {
-        flex: 0 0 42px;
-        display: flex;
-        justify-content: center;
-        align-items: center;
+      .excess {
+        box-shadow: 0 0 8px red;
       }
     }
   }

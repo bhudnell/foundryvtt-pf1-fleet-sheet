@@ -29,6 +29,8 @@ export class CommanderModel extends foundry.abstract.DataModel {
       return 0;
     }
 
-    return this.actor.system.skills.pro.subSkills?.sailor?.mod ?? 0;
+    const tag = game.settings.get(pf1fs.config.moduleId, pf1fs.config.profSailorTagSetting);
+
+    return this.actor.system.skills.pro.subSkills?.[tag]?.mod ?? 0;
   }
 }

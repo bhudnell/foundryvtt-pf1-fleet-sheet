@@ -23,10 +23,22 @@
 
     <div class="character-summary flexrow">
       <div>
-        <input type="text" name="system.homePort" value="{{ system.homePort }}" data-tooltip="PF1FS.HomePort" placeholder="{{localize "PF1FS.HomePort"}}" />
+        <input
+          type="text"
+          name="system.homePort"
+          value="{{ system.homePort }}"
+          data-tooltip="PF1FS.HomePort"
+          placeholder="{{localize 'PF1FS.HomePort'}}"
+        />
       </div>
       <div>
-        <input type="text" name="system.flagship" value="{{ system.flagship }}" data-tooltip="PF1FS.Flagship" placeholder="{{localize "PF1FS.Flagship"}}" />
+        <input
+          type="text"
+          name="system.flagship"
+          value="{{ system.flagship }}"
+          data-tooltip="PF1FS.Flagship"
+          placeholder="{{localize 'PF1FS.Flagship'}}"
+        />
       </div>
     </div>
 
@@ -51,35 +63,56 @@
   </div>
 </div>
 
-<section class="subdetails-body">
-  <div class="flexcol">
-    <h3>{{localize "PF1FS.Admiral"}}</h3>
+<div class="info-box-header">
+  <h3>{{localize "PF1FS.Admiral"}}</h3>
+  <div class="officer">
+    <div class="officer-info">
+      {{#if admiral}}
+      <div class="officer-controls">
+        {{#if @root.owner}}
+        <a class="officer-control admiral-edit" data-tooltip="PF1FS.EditAdmiral"
+          ><i class="fa-solid fa-edit" inert></i
+        ></a>
+        <a class="officer-control admiral-delete" data-tooltip="PF1FS.DeleteAdmiral"
+          ><i class="fa-solid fa-trash" inert></i
+        ></a>
+        {{/if}}
+      </div>
 
-    <select name="system.admiral.actor">
-      {{selectOptions actorOptions selected=system.admiral.actorId}}
-    </select>
+      <div class="image" style="background-image: url(&quot;{{ admiral.img }}&quot;)"></div>
+
+      <div class="name">
+        <h2>{{ admiral.name }}</h2>
+      </div>
+      {{else}}
+      <button class="admiral-select" type="button" data-tooltip="{{localize 'PF1FS.SelectAdmiral'}}">
+        {{localize "PF1FS.SelectAdmiral"}}
+      </button>
+      {{/if}}
+    </div>
 
     <div class="info-box-joined">
       <div class="info-box" data-tooltip-extended="chaMod">
         <h5>{{ localize "PF1.AbilityChaMod" }}</h5>
-        <span class="value">{{ system.admiral.chaMod }}</span>
+        <span class="value">{{ admiral.chaMod }}</span>
       </div>
       <div class="info-box" data-tooltip-extended="profSailor">
         <h5>{{localize "PF1FS.ProfSailor" }}</h5>
-        <span class="value">{{ system.admiral.profSailor }}</span>
+        <span class="value">{{ admiral.profSailor }}</span>
       </div>
-      <div class="info-box" data-tooltip-extended="init">
-        <h5>{{ localize "PF1.Initiative" }}</h5>
-        <span class="value">{{ system.init.total }}</span>
-      </div>
-      <div class="info-box" data-tooltip-extended="maxSquadrons">
-        <h5>{{ localize "PF1FS.MaxSquadrons" }}</h5>
-        <span class="value">{{ system.maxSquadrons.total }}</span>
+      <div class="info-box attribute initiative" data-tooltip-extended="init">
+        <h5>
+          <a class="rollable"></a>
+          <span>{{localize "PF1.Initiative"}}</span>
+        </h5>
+        <span class="value">{{ system.attributes.init.total }}</span>
       </div>
     </div>
   </div>
-  <div>
-    <h3>{{localize "PF1FS.SigCharacters"}}</h3>
+</div>
+
+<section class="subdetails-body">
+  <div class="sig-chars-body">
     <ol class="item-groups-list">
       <ol class="item-list">
         <li class="item-list-header flexrow">
@@ -118,18 +151,22 @@
           </div>
           <div class="item-detail item-boon">
             <select name="system.significantCharacters.{{ idx }}.boon.key">
-              {{selectOptions boonOptions selected=boonKey}}
+              {{selectOptions boonOptions selected=boon.key}}
             </select>
           </div>
           <div class="item-detail item-squadron">
             {{#if showSquadron}}
             <select name="system.significantCharacters.{{ idx }}.boon.squadronId">
-              {{selectOptions @root.squadronOptions selected=squadronId}}
+              {{selectOptions @root.squadronOptions selected=boon.squadronId}}
             </select>
-            {{else if (eq boonKey 'loy')}}
-            <input type="checkbox" name="system.loyaltyActive" {{checked @root.system.loyaltyActive}} data-tooltip={{localize "PF1.Active"}} />
-            {{else if (eq boonKey 'ven')}}
-            <input type="checkbox" name="system.vengeanceActive" {{checked @root.system.vengeanceActive}} data-tooltip={{localize "PF1.Active"}} />
+            {{else if (or (eq boon.key 'loy') (eq boon.key 'ven'))}}
+            <input
+              type="checkbox"
+              name="system.significantCharacters.{{ idx }}.boon.active"
+              {{checked
+              boon.active}}
+              data-tooltip="{{localize 'PF1.Active'}}"
+            />
             {{else}}
             <span>-</span>
             {{/if}}
