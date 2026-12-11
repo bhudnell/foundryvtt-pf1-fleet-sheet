@@ -1,19 +1,15 @@
-export class CommanderModel extends foundry.abstract.DataModel {
+import { ActorProxyModel } from "./actorProxyModel.mjs";
+
+export class CommanderModel extends ActorProxyModel {
   static defineSchema() {
+    const parentFields = super.defineSchema();
+
     const fields = foundry.data.fields;
 
     return {
-      actor: new fields.ForeignDocumentField(pf1.documents.actor.ActorPF),
+      ...parentFields,
       isSignificant: new fields.BooleanField(),
     };
-  }
-
-  get actorId() {
-    return this.actor?._id;
-  }
-
-  get name() {
-    return this.actor?.name;
   }
 
   get chaMod() {

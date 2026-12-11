@@ -223,6 +223,7 @@ export const shipTypes = {
   sail: "PF1FS.Ship.SailingShip",
   gal: "PF1FS.Ship.Galley",
   war: "PF1FS.Ship.Warship",
+  custom: "PF1.Custom",
 };
 
 export const maxShipHits = {

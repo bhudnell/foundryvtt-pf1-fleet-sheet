@@ -43,7 +43,6 @@ export class SquadronSheet extends pf1.applications.actor.ActorSheetPF {
 
     // selectors
     data.shipTypeOptions = foundry.utils.duplicate(pf1fs.config.shipTypes);
-    data.shipTypeOptions.custom = game.i18n.localize("PF1.Custom");
 
     data.actorOptions = { "": "" };
     game.actors
@@ -116,7 +115,7 @@ export class SquadronSheet extends pf1.applications.actor.ActorSheetPF {
   async _onCommodoreDelete(event) {
     event.preventDefault();
 
-    this.actor.update({ "system.commodore.actor": null });
+    this.actor.update({ "system.commodore": null });
   }
 
   async _onShipCreate(event) {

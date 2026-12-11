@@ -9,7 +9,7 @@ export class SquadronModel extends foundry.abstract.TypeDataModel {
     return {
       moraleScore: new fields.NumberField({ integer: true, min: 0, max: 10 }),
       config: new fields.SchemaField({
-        shipType: new fields.StringField({ blank: true, choices: [...Object.keys(pf1fs.config.shipTypes), "custom"] }),
+        shipType: new fields.StringField({ blank: true, choices: Object.keys(pf1fs.config.shipTypes) }),
         maxShipHits: new fields.NumberField({ integer: true, min: 1 }),
       }),
       lossCount: new fields.NumberField({ integer: true, min: 0, initial: 0, nullable: false }),
@@ -39,7 +39,7 @@ export class SquadronModel extends foundry.abstract.TypeDataModel {
   }
 
   prepareDerivedData() {
-    if (Object.keys(pf1fs.config.shipTypes).includes(this.config.shipType)) {
+    if (this.config.shipType !== "custom") {
       this.config.maxShipHits = pf1fs.config.maxShipHits[this.config.shipType];
       this.config.editShipHits = false;
     }

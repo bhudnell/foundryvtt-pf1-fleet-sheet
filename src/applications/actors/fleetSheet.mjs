@@ -162,7 +162,7 @@ export class FleetSheet extends pf1.applications.actor.ActorSheetPF {
   async _onAdmiralDelete(event) {
     event.preventDefault();
 
-    this.actor.update({ "system.admiral.actor": null });
+    this.actor.update({ "system.admiral": null });
   }
 
   async _onSigCharCreate(event) {

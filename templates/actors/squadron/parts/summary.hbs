@@ -72,7 +72,19 @@
       <div class="info-box">
         <h5>{{localize "PF1FS.IsSignificant" }}</h5>
         <div class="value">
-          <input type="checkbox" name="system.commodore.isSignificant" {{checked commodore.isSignificant}} />
+          <input
+            type="checkbox"
+            name="system.commodore.isSignificant"
+            {{
+            checked
+            commodore.isSignificant
+            }}
+            {{
+            disabled
+            (not
+            commodore)
+            }}
+          />
         </div>
       </div>
     </div>
