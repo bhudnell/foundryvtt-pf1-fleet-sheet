@@ -69,7 +69,7 @@ export class SquadronActor extends BaseActor {
       flavor: game.i18n.localize("PF1FS.HitDamage"),
     });
 
-    await this._evaluateRoll(attackRoll, "Hit Damage");
+    await this._evaluateRoll(hitDamageRoll, "Hit Damage");
 
     // generate miss damage roll
     const missFormula = [
@@ -80,7 +80,7 @@ export class SquadronActor extends BaseActor {
       flavor: game.i18n.localize("PF1FS.MissDamage"),
     });
 
-    await this._evaluateRoll(attackRoll, "Miss Damage");
+    await this._evaluateRoll(missDamageRoll, "Miss Damage");
 
     // Add context notes
     const attackNotes = await this.getContextNotesParsed(`${pf1fs.config.changePrefix}.av`, { rollData });
@@ -146,6 +146,7 @@ export class SquadronActor extends BaseActor {
       type: "action",
       speaker: ChatMessage.implementation.getSpeaker({ actor: this, token: this.token }),
       style: CONST.CHAT_MESSAGE_STYLES.OTHER,
+      sound: CONFIG.sounds.dice,
       rollMode: overrides.rollMode || game.settings.get("core", "rollMode"),
       flags: { [pf1fs.config.moduleId]: { attackCard: true } },
     };

@@ -19,7 +19,7 @@
     > select {
       border-style: none;
       padding: 0;
-      height: 24px;
+      width: 100%;
     }
 
     &.item-number {
