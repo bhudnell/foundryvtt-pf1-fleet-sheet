@@ -1,154 +1,209 @@
+import { AttackDialog } from "../../applications/attackDialog.mjs";
 import { syncManager } from "../../util/syncManager.mjs";
 import { DefaultChange } from "../../util/utils.mjs";
 
 import { BaseActor } from "./baseActor.mjs";
 
 export class SquadronActor extends BaseActor {
-  async rollAttribute(attribute, options = {}) {
-    const {
-      skipDialog = pf1.documents.settings.getSkipActionPrompt(),
-      staticRoll = null,
-      chatMessage = true,
-      compendium,
-      noSound = false,
-      dice = pf1.dice.D20RollPF.standardRoll,
-      subject,
-      bonus = "",
-      messageData = undefined,
-    } = options;
+  async rollMoraleCheck(options = {}) {
+    const parts = this._getRollParts(`${pf1fs.config.changePrefix}.morale`);
 
-    const parts = [];
+    // Add context notes
+    const rollData = this.getRollData();
+
+    const notes = await this.getContextNotesParsed(`${pf1fs.config.changePrefix}.morale`, { rollData });
+
     const props = [];
+    if (notes.length > 0) {
+      props.push({ header: game.i18n.localize("PF1.Notes"), value: notes });
+    }
 
-    const highestChanges = pf1.documents.actor.changes.getHighestChanges(
-      this.changes.filter(
-        (c) => c.value && c.operator !== "set" && c.target === `${pf1fs.config.changePrefix}.${attribute}`
-      ),
+    const rollOptions = {
+      ...options,
+      parts,
+      rollData,
+      flavor: pf1fs.config.combatAttributes.morale,
+      chatTemplateData: { properties: props },
+      speaker: ChatMessage.implementation.getSpeaker({ actor: this, token: this.token }),
+    };
+
+    return pf1.dice.d20Roll(rollOptions);
+  }
+
+  async rollAttack({ skipDialog = false } = {}) {
+    // show attack dialog
+    let overrides = {};
+    if (!skipDialog) {
+      overrides = await AttackDialog.show({ actor: this });
+      if (overrides == null) {
+        return;
+      }
+    }
+
+    // get targets
+    let targets;
+    if (!game.settings.get("pf1", "disableAttackCardTargets")) {
+      targets = Array.from(game.user.targets)
+        .filter((t) => t.actor.type === pf1fs.config.squadronId)
+        .map((t) => ({
+          img: t.document.texture.src,
+          actor: t.actor,
+          uuid: t.document.uuid,
+        }));
+    }
+
+    // get roll data
+    const rollData = this.getRollData();
+
+    // generate attack roll
+    const attackParts = this._getRollParts(`${pf1fs.config.changePrefix}.av`, overrides.attackBonus);
+    const attackFormula = [overrides.attackOverride || pf1.dice.D20RollPF.standardRoll, ...attackParts].join("+");
+    const attackRoll = new pf1.dice.D20RollPF(attackFormula, rollData);
+
+    await this._evaluateRoll(attackRoll, "Attack");
+
+    // generate hit damage roll
+    const hitDamageParts = this._getRollParts(`${pf1fs.config.changePrefix}.damageBonus`, overrides.hitDamageBonus);
+    const hitFormula = [overrides.hitDamageOverride || "1d6", ...hitDamageParts].join("+");
+    const hitDamageRoll = new pf1.dice.D20RollPF(hitFormula, rollData, {
+      flavor: game.i18n.localize("PF1FS.HitDamage"),
+    });
+
+    await this._evaluateRoll(attackRoll, "Hit Damage");
+
+    // generate miss damage roll
+    const missFormula = [
+      overrides.missDamageOverride || `1d4-1[${game.i18n.localize("PF1.Base")}]`,
+      ...(overrides.missDamageBonus ? [overrides.missDamageBonus] : []),
+    ].join("+");
+    const missDamageRoll = new pf1.dice.D20RollPF(missFormula, rollData, {
+      flavor: game.i18n.localize("PF1FS.MissDamage"),
+    });
+
+    await this._evaluateRoll(attackRoll, "Miss Damage");
+
+    // Add context notes
+    const attackNotes = await this.getContextNotesParsed(`${pf1fs.config.changePrefix}.av`, { rollData });
+    const damageNotes = await this.getContextNotesParsed(`${pf1fs.config.changePrefix}.damageBonus`, { rollData });
+    const moraleNotes = [];
+
+    if (attackRoll.isNat20) {
+      damageNotes.push({ text: game.i18n.localize("PF1FS.Nat20Damage") });
+      moraleNotes.push({ text: game.i18n.localize("PF1FS.Nat1Morale") });
+    } else if (attackRoll.isNat1) {
+      damageNotes.push({ text: game.i18n.localize("PF1FS.Nat1Damage") });
+      moraleNotes.push({ text: game.i18n.localize("PF1FS.Nat1Morale") });
+    }
+
+    const noteGroups = [
+      ["PF1.Attack", attackNotes],
+      ["PF1.Damage", damageNotes],
+      ["PF1FS.MoraleScore", moraleNotes],
+    ];
+
+    const properties = noteGroups
+      .filter(([, notes]) => notes.length)
+      .map(([header, value]) => ({
+        header: game.i18n.localize(header),
+        value,
+      }));
+
+    // create template data
+    const template = `modules/${pf1fs.config.moduleId}/templates/chat/attack-roll.hbs`;
+    const templateData = {
+      actorId: this.id,
+      tokenUuid: this.token?.uuid,
+      targets,
+      atk: {
+        attack: {
+          flavor: game.i18n.localize("PF1.Attack"),
+          inlineRoll: this._createInlineRoll(attackRoll, true),
+        },
+        damage: {
+          hit: hitDamageRoll,
+          miss: missDamageRoll,
+        },
+        damageRows: [
+          {
+            hit: {
+              inlineRoll: this._createInlineRoll(hitDamageRoll),
+            },
+            miss: {
+              inlineRoll: this._createInlineRoll(missDamageRoll),
+            },
+          },
+        ],
+        overrides: {
+          attack: !!overrides.attackOverride,
+          hitDamage: !!overrides.hitDamageOverride,
+          missDamage: !!overrides.missDamageOverride,
+        },
+      },
+      properties,
+    };
+
+    const chatData = {
+      type: "action",
+      speaker: ChatMessage.implementation.getSpeaker({ actor: this, token: this.token }),
+      style: CONST.CHAT_MESSAGE_STYLES.OTHER,
+      rollMode: overrides.rollMode || game.settings.get("core", "rollMode"),
+      flags: { [pf1fs.config.moduleId]: { attackCard: true } },
+    };
+
+    // post message
+    const enrichOptions = {
+      rollData,
+      secrets: this.isOwner,
+      relativeTo: this,
+    };
+
+    const content = await renderTemplate(template, templateData);
+    chatData.content = await TextEditor.enrichHTML(content, enrichOptions);
+    ChatMessage.implementation.applyRollMode(chatData, chatData.rollMode);
+
+    const result = await ChatMessage.implementation.create(chatData);
+
+    // Deselect targets
+    if (game.settings.get("pf1", "clearTargetsAfterAttack") && game.user.targets.size) {
+      game.user._onUpdateTokenTargets([]);
+
+      // Above does not communicate targets to other users, so..
+      game.user.broadcastActivity({ targets: [] });
+    }
+
+    return result;
+  }
+
+  _getRollParts(target, bonus) {
+    const changes = pf1.documents.actor.changes.getHighestChanges(
+      this.changes.filter((c) => c.value && c.operator !== "set" && c.target === target),
       { ignoreTarget: true }
     );
 
-    for (const c of highestChanges) {
-      parts.push(`${c.value}[${c.flavor}]`);
-    }
-
-    // Add context notes
-    const rollData = options.rollData || this.getRollData();
-
-    const notes = await this.getContextNotesParsed(`${pf1fs.config.changePrefix}.${attribute}`, { rollData });
-
-    if (notes.length > 0) {
-      props.push({ header: game.i18n.localize("PF1.Notes"), value: notes });
-    }
-
-    const label = pf1fs.config.combatAttributes[attribute];
-    const actor = options.actor ?? this;
-    const token = options.token ?? this.token;
-
-    let rollMode = options.rollMode;
-
-    const formula = [dice, ...parts].join("+");
-    const flavor = game.i18n.format("PF1FS.AttributeRoll", { check: label });
-    const speaker = ChatMessage.getSpeaker({ actor, token, alias: token?.name });
-
-    const roll = new pf1.dice.D20RollPF(formula, rollData, { flavor, staticRoll, bonus }, { speaker });
-    if (!skipDialog) {
-      const title = speaker?.alias ? `${speaker.alias}: ${flavor}` : flavor;
-      const dialogResult = await roll.promptDialog({ title, rollMode, subject, speaker });
-      if (dialogResult === null) {
-        return;
-      }
-
-      // Move roll mode selection from roll data
-      rollMode = roll.options.rollMode;
-      delete roll.options.rollMode;
-    }
-
-    const chatTemplate = `modules/${pf1fs.config.moduleId}/templates/chat/attribute-roll.hbs`;
-    const chatTemplateData = { properties: props, isAttack: attribute === "av" };
-
-    const mData = foundry.utils.mergeObject(
-      {
-        type: "check",
-        style: CONST.CHAT_MESSAGE_STYLES.OTHER,
-        rolls: [roll],
-        flags: { [pf1fs.config.moduleId]: { attackCard: attribute === "av", actorUuid: this.uuid } },
-      },
-      messageData
-    );
-
-    return roll.toMessage(
-      { ...mData, speaker },
-      { create: chatMessage, noSound, chatTemplate, chatTemplateData, compendium, subject, rollMode }
-    );
+    return [...(bonus ? [bonus] : []), ...changes.map((c) => `${c.value}[${c.flavor}]`)];
   }
 
-  async rollDamage(hit, options = {}) {
-    const {
-      staticRoll = null,
-      chatMessage = true,
-      compendium,
-      noSound = false,
-      subject,
-      bonus = "",
-      messageData = undefined,
-    } = options;
+  async _evaluateRoll(roll, type) {
+    try {
+      await roll.evaluate();
+    } catch (err) {
+      throw new Error(`${type} roll evaluation failed:\n${roll.formula}\n`, { cause: err });
+    }
 
-    const parts = [];
-    const props = [];
+    return roll;
+  }
 
-    if (hit) {
-      const highestChanges = pf1.documents.actor.changes.getHighestChanges(
-        this.changes.filter(
-          (c) => c.value && c.operator !== "set" && c.target === `${pf1fs.config.changePrefix}.damageBonus`
-        ),
-        { ignoreTarget: true }
-      );
-
-      for (const c of highestChanges) {
-        parts.push(`${c.value}[${c.flavor}]`);
+  _createInlineRoll(roll, d20 = false) {
+    const classes = ["inline-dsn-hidden"];
+    if (d20) {
+      if (roll.isNat20) {
+        classes.push("natural-20", "success");
       }
-    } else {
-      parts.push(`-1[${game.i18n.localize("PF1.Base")}]`);
+      if (roll.isNat1) {
+        classes.push("natural-1", "failure");
+      }
     }
-
-    // Add context notes
-    const rollData = options.rollData || this.getRollData();
-
-    const notes = await this.getContextNotesParsed(`${pf1fs.config.changePrefix}.damageBonus`, { rollData });
-
-    if (notes.length > 0) {
-      props.push({ header: game.i18n.localize("PF1.Notes"), value: notes });
-    }
-
-    const label = game.i18n.localize(hit ? "PF1FS.Hit" : "PF1FS.Miss");
-    const actor = options.actor ?? this;
-    const token = options.token ?? this.token;
-
-    let rollMode = options.rollMode;
-
-    const dice = hit ? "1d6" : "1d4";
-    const formula = [dice, ...parts].join("+");
-    const flavor = game.i18n.format("PF1FS.DamageRoll", { type: label });
-    const speaker = ChatMessage.getSpeaker({ actor, token, alias: token?.name });
-
-    const roll = new pf1.dice.D20RollPF(formula, rollData, { flavor, staticRoll, bonus }, { speaker });
-
-    const chatTemplate = `modules/${pf1fs.config.moduleId}/templates/chat/damage-roll.hbs`;
-    const chatTemplateData = { properties: props };
-
-    const mData = foundry.utils.mergeObject(
-      {
-        type: "check",
-        style: CONST.CHAT_MESSAGE_STYLES.OTHER,
-        rolls: [roll],
-      },
-      messageData
-    );
-
-    return roll.toMessage(
-      { ...mData, speaker },
-      { create: chatMessage, noSound, chatTemplate, chatTemplateData, compendium, subject, rollMode }
-    );
+    return roll.toAnchor({ classes });
   }
 
   _prepareTypeChanges(changes) {
@@ -311,6 +366,8 @@ export class SquadronActor extends BaseActor {
       }
       allNotes.push({ notes: sigCharNotes, item: null });
     }
+
+    // add admiral/commodore notes TODO
 
     // add condition notes
     for (const [con, v] of Object.entries(fleet.system.conditions)) {

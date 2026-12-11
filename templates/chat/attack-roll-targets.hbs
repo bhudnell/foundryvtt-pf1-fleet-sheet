@@ -1,0 +1,25 @@
+<div class="attack-targets">
+  <h2>{{localize "PF1.Targets"}}</h2>
+  {{#each targets}}
+  <div class="target" data-uuid="{{ uuid }}">
+    {{!-- Morale Check --}}
+    <div class="morale-check" data-gm-sensitive-uuid="{{ uuid }}">
+      <div class="click" data-tooltip="PF1FS.MoraleCheck">
+        <i class="ra ra-horn-call"></i>
+        <span class="value"></span>
+      </div>
+    </div>
+
+    {{!-- Portrait --}}
+    <img class="target-image" src="{{ img }}" />
+
+    {{!-- DV --}}
+    <div class="dv" data-gm-sensitive-uuid="{{ uuid }}">
+      <div class="normal" data-tooltip="PF1FS.DV">
+        <i class="ra ra-shield" inert></i>
+        <span class="value">{{ actor.system.combat.dv.total }}</span>
+      </div>
+    </div>
+  </div>
+  {{/each}}
+</div>

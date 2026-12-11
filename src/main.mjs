@@ -63,20 +63,25 @@ Hooks.once("libWrapper.Ready", () => {
 // assign change targets to data paths to update
 Hooks.on("pf1GetChangeFlat", getChangeFlat);
 
-// roll squadron damage from chat card
+// click stuff on squadron targets
 Hooks.on("renderChatMessageHTML", (message, html) => {
   if (message.getFlag(PF1FS.moduleId, "attackCard")) {
-    const actorUuid = message.getFlag(PF1FS.moduleId, "actorUuid");
-    const actor = fromUuidSync(actorUuid);
+    html.addEventListener("click", (event) => {
+      const button = event.target.closest(".attack-targets .target[data-uuid] .morale-check .click");
+      if (!button || !html.contains(button)) {
+        return;
+      }
 
-    html.querySelector("button.roll-hit")?.addEventListener("click", (e) => {
-      e.preventDefault();
-      actor.rollDamage(true);
-    });
+      event.preventDefault();
 
-    html.querySelector("button.roll-miss")?.addEventListener("click", (e) => {
-      e.preventDefault();
-      actor.rollDamage(false);
+      const targetElem = button.closest(".target[data-uuid]");
+      const target = fromUuidSync(targetElem.dataset.uuid);
+
+      if (!target?.actor) {
+        return;
+      }
+
+      target.actor.rollMoraleCheck({ actor: target.actor });
     });
   }
 });
@@ -114,6 +119,8 @@ Hooks.once("pf1PostInit", () => {
     "fleet-sheet-settings": `modules/${PF1FS.moduleId}/templates/actors/fleet/parts/settings.hbs`,
 
     "squadron-sheet-summary": `modules/${PF1FS.moduleId}/templates/actors/squadron/parts/summary.hbs`,
+
+    "squadron-attack-roll-targets": `modules/${PF1FS.moduleId}/templates/chat/attack-roll-targets.hbs`,
   });
 
   game.settings.register(PF1FS.moduleId, PF1FS.profSailorTagSetting, {

@@ -77,3 +77,43 @@
 .app.sheet.pf1fs :is(span.text-box, input.text-box) {
   width: 100%;
 }
+
+.message {
+  .chat-attack {
+    .damage-flavor > i {
+      color: red;
+    }
+  }
+
+  .attack-targets {
+    .target {
+      :is(.morale-check, .dv) {
+        display: flex;
+        flex-flow: column nowrap;
+        justify-content: space-evenly;
+        min-width: 40px;
+
+        > div {
+          display: flex;
+          justify-content: space-evenly;
+          text-align: center;
+          align-items: center;
+
+          > * {
+            flex: 0 0 16px;
+          }
+        }
+      }
+
+      .morale-check > div.click:hover {
+        box-shadow: 0 0 10px red;
+        cursor: pointer;
+      }
+    }
+  }
+}
+
+.pf1fs fieldset {
+  gap: unset;
+  margin-bottom: 8px;
+}

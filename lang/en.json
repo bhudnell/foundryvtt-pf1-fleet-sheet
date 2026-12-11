@@ -56,15 +56,14 @@
     "DeleteShipTitle": "Delete Ship: {name}",
     "DeleteShipConfirmation": "Are you sure you want to delete this ship?",
 
-    "AttributeRoll": "{check} Check",
-    "RollHit": "Roll Hit Damage",
-    "RollMiss": "Roll Miss Damage",
-    "Nat20Damage": "Natural 20! Attacker assigns the damage and gains +1 to their morale score",
-    "Nat1Damage": "Natural 1! Attack doesnt do damage and attacker loses -1 to their morale score",
-    "DamageRoll": "Damage Roll ({type})",
+    "RollOverride": "Roll Override",
+    "HitDamage": "Hit Damage",
+    "MissDamage": "Miss Damage",
 
-    "Hit": "Hit",
-    "Miss": "Miss",
+    "Nat20Damage": "Attacker chooses what ships to damage",
+    "Nat20Morale": "Attacker gains +1 to their morale score",
+    "Nat1Damage": "Attack doesnt do damage",
+    "Nat1Morale": "Attacker loses -1 to their morale score",
 
     "Ship": {
       "Raft": "Raft",

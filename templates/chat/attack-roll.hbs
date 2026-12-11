@@ -1,0 +1,67 @@
+{{!-- Damage row partial --}}
+{{#*inline "damageRow"}}
+<tr>
+  <td class="roll damage normal" colspan="2"></td>
+  <td class="roll damage normal" colspan="2"></td>
+</tr>
+{{/inline}}
+
+{{!-- Attack table partial --}}
+{{#*inline "attackTable"}}
+<table>
+  <thead>
+    <tr>
+      <th class="attack-flavor" colspan="4">
+        {{ atk.attack.flavor }}
+        {{#if atk.overrides.attack}}
+        <i class="fa-solid fa-dice-d20" data-tooltip="PF1.CustomRollDesc"></i>
+        {{/if}}
+      </th>
+    </tr>
+  </thead>
+
+  <tbody>
+    <tr class="attack">
+      <td colspan="4" class="roll normal"></td>
+    </tr>
+
+    <tr class="damage">
+      <th colspan="2" class="damage-flavor">
+        {{ atk.damage.hit.flavor }}
+        {{#if atk.overrides.hitDamage}}
+        <i class="fa-solid fa-dice-d20" data-tooltip="PF1.CustomRollDesc"></i>
+        {{/if}}
+        <a class="fake-inline-roll inline-dsn-hidden inline-result" data-tooltip="PF1.Total">
+          {{ atk.damage.hit.total }}
+        </a>
+      </th>
+      <th colspan="2" class="damage-flavor">
+        {{ atk.damage.miss.flavor }}
+        {{#if atk.overrides.missDamage}}
+        <i class="fa-solid fa-dice-d20" data-tooltip="PF1.CustomRollDesc"></i>
+        {{/if}}
+        <a class="fake-inline-roll inline-dsn-hidden inline-result" data-tooltip="PF1.Total">
+          {{ atk.damage.miss.total }}
+        </a>
+      </th>
+    </tr>
+
+    {{!-- Damage parts in an attack --}}
+    {{#each atk.damageRows as |dr|}}
+    {{> damageRow atk=../atk dr=dr}}
+    {{/each}}
+  </tbody>
+</table>
+{{/inline}}
+
+<div class="pf1 chat-card item-card" data-actor-id="{{ actorId }}" data-token-uuid="{{ tokenUuid }}">
+  {{#if targets}}
+  {{~> squadron-attack-roll-targets}}
+  {{/if}}
+
+  <div class="chat-attack">
+    {{> attackTable atk=atk}}
+  </div>
+
+  {{~> "systems/pf1/templates/chat/parts/attack-roll-footer.hbs"}}
+</div>

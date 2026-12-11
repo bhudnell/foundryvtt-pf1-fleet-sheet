@@ -69,7 +69,8 @@ export class SquadronSheet extends pf1.applications.actor.ActorSheetPF {
   activateListeners(html) {
     super.activateListeners(html);
 
-    html.find(".attribute .rollable").on("click", (e) => this._onRollAttribute(e));
+    html.find(".attribute.av .rollable").on("click", (e) => this._onRollAttack(e));
+    html.find(".attribute.morale-check .rollable").on("click", (e) => this._onRollMoraleCheck(e));
 
     html.find(".commodore-select").on("click", (e) => this._onCommodoreSelect(e));
     html.find(".commodore-edit").on("click", (e) => this._onCommodoreEdit(e));
@@ -79,10 +80,14 @@ export class SquadronSheet extends pf1.applications.actor.ActorSheetPF {
     html.find(".ship-delete").on("click", (e) => this._onShipDelete(e));
   }
 
-  async _onRollAttribute(event) {
+  async _onRollAttack(event) {
     event.preventDefault();
-    const attribute = event.currentTarget.closest(".attribute").dataset.attribute;
-    this.actor.rollAttribute(attribute, { actor: this.actor });
+    this.actor.rollAttack();
+  }
+
+  async _onRollMoraleCheck(event) {
+    event.preventDefault();
+    this.actor.rollMoraleCheck();
   }
 
   async _onCommodoreSelect(event) {
